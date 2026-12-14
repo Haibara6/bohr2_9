@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "academic-slide-deck/outline",
+  "title": "Page-level deck outline",
+  "type": "object",
+  "required": ["case_id", "title", "slides"],
+  "properties": {
+    "case_id": {"type": "string", "description": "The case identifier read from /input/case.json."},
+    "title": {"type": "string", "description": "Deck title; defaults to the paper title if omitted at build time."},
+    "audience": {"type": "string", "description": "e.g. advisor, committee, peer researchers; drives wording."},
+    "duration_minutes": {"type": "number", "description": "Planned talk length; drives slide count."},
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["role", "title"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["title", "agenda", "motivation", "background", "methods", "result", "discussion", "limitations", "conclusion", "references"],
+            "description": "Narrative role this page plays."
+          },
+          "title": {"type": "string", "description": "Single page-level claim (assertive message title)."},
+          "bullets": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "3-5 concise support points; numbers copied verbatim from the source."
+          },
+          "notes": {"type": "string", "description": "Speaker script: what to say, when to point at a figure."},
+          "image": {
+            "type": "object",
+            "properties": {
+              "path": {"type": "string", "description": "Relative path to the extracted figure image under the figure directory."},
+              "caption": {"type": "string", "description": "Figure caption as it appears in the paper (verbatim)."},
+              "mode": {"type": "string", "enum": ["reuse", "redraw", "reference_only"], "description": "reuse=insert the original figure image; redraw=recreate from data (never invent data); reference_only=cite but do not draw."}
+            },
+            "required": ["mode"]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["ref", "location"],
+              "properties": {
+                "kind": {"type": "string", "enum": ["figure", "table", "section", "equation", "data", "quote"]},
+                "ref": {"type": "string", "description": "Fig 3 / Table 2 / Sec 2.1 / Eq 4 / row identifier."},
+                "page": {"type": "number", "description": "PDF page the evidence appears on."},
+                "location": {"type": "string", "description": "Section/paragraph locator."},
+                "quote": {"type": "string", "description": "Verbatim source text, only when actually present in the source."}
+              }
+            },
+            "description": "Where every claim on the page comes from."
+          }
+        }
+      }
+    }
+  }
+}
